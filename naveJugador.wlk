@@ -1,5 +1,4 @@
 import wollok.game.*
-import navesEnemigas.*
 import direcciones.*
 import contador.*
 import mecanicas.*
@@ -16,11 +15,13 @@ vida completa         |               vida por la mitad            (se calcularÃ
             4                    ==>                         9
             5                    ==>                         10
 */
+
 object jugador {
     var property position = game.at(7, 2)
     var vidasEnMedios = 10
     var property puntosHastaAhora = 0
     var property nivelEnElQueEsta = nivel1
+    var estadoDeDisparo = disparoListo
 
 
     method image() = "naveJugador.png"
@@ -42,9 +43,7 @@ object jugador {
     }
 
     method disparar() {
-        const proyectil = new ProyectilJugador(position = position.up(1), trayectoria = new Arriba())
-        
-        proyectil.lanzar()
+        estadoDeDisparo.disparar(self)
     }
 
     method sumarPuntos(cantidad) {
@@ -63,12 +62,11 @@ object jugador {
         }
     }
 
-    method morir() {
-        if (game.hasVisual(self)) {
-            game.removeVisual(self)
-        }
-        mecanicas.perder()
+    method lanzarProyectil() {
+        new ProyectilJugador(position = position.up(1), trayectoria = arriba).lanzar()
     }
+
+    method morir() {mecanicas.perder()}
 
     method reiniciar() {
         position = game.at(7, 2)
@@ -76,16 +74,33 @@ object jugador {
         puntosHastaAhora = 0
         nivelEnElQueEsta = nivel1
         score.reiniciar()
+        estadoDeDisparo = disparoListo
     }
 
     method iniciarNivel(nivel) {
         nivelEnElQueEsta = nivel
         puntosHastaAhora = 0
         score.reiniciar()
+        estadoDeDisparo = disparoListo
     }
+
+    method tiempoDeRecarga() = 300
+
+    method estadoDeDisparo(estado) {estadoDeDisparo = estado}
 
 }
 
+object disparoListo {
+    method disparar(nave){
+        nave.lanzarProyectil()
+        nave.estadoDeDisparo(disparoRecargando)
+        game.schedule(nave.tiempoDeRecarga(), {nave.estadoDeDisparo(self)})
+    }
+}
+
+object disparoRecargando {
+    method disparar(nave) {}
+}
 
 
 

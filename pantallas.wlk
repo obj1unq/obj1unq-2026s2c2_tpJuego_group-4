@@ -26,9 +26,6 @@ object inicio {
     method position() = game.at(0,0)
 }
 
-
-// si se puede poner pantallas que explican un poco el juego al inicio, las instrucciones y controles
-
 object pantallaCarga {
 
     var nivel = null
@@ -43,7 +40,7 @@ object pantallaCarga {
         game.addVisual(ready)
         game.addVisual(puntosNivel)
         game.addVisual(danioNivel)
-        game.schedule(5000, {self.ocultar()})
+        game.schedule(2500, {self.ocultar()})
     }
 
     method ocultar(){

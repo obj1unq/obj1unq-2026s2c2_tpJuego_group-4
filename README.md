@@ -25,7 +25,7 @@
 --
 
     El juego cuenta con 2 finales: 
-    - El jugador pierde todas sus vidas → Game Over (con posibilidad de reinicar desde el nivel 1)
+    - El jugador pierde todas sus vidas → Game Over (con posibilidad de reinciar desde el nivel 1)
     - El jugador logra  eliminar la nave Jefe → Victoria
 
 
@@ -35,17 +35,17 @@
 ## NAVES:
 ### *Ligera*
     Tiene 1 vida
-    Dispara cada 5 segundos y su daño equivale a medio corazón
+    Dispara cada 3 segundos y su daño equivale a medio corazón
 
 
 ### *Kamikaze*
     Tiene 2 vidas
-    Dispara cada 7 segundos
+    Dispara cada 3 segundos y su daño equivale a un corazón 
     En un momento aleatorio se lanza a sí mismo hacia el jugador, quitándole 1 corazón
 
 ### *Jefe*
     Tiene 3 vidas
-    Dispara cada 5 segundos
+    Dispara cada 3 segundos
     Dispara proyectiles guiados al jugador y su daño equivale al total de vidas que tenga el jugador (insta kill)
 
 

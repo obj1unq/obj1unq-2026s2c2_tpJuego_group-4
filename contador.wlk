@@ -1,6 +1,5 @@
 import wollok.game.*
 import naveJugador.*
-import niveles.*
 
 
 class ContadorDePuntaje {     // sirve para el score solamente, la vida se maneja mediante imágenes
@@ -23,8 +22,6 @@ class ContadorDePuntaje {     // sirve para el score solamente, la vida se manej
         valor = 0
     }
 
-    method esBlancoDe(bando) = false
-
 }
 
 class Digito {
@@ -38,7 +35,8 @@ class Digito {
 
     method offset() 
 
-    method esBlancoDe(bando) = false
+    method esBlancoDe(_bando) = false
+
 }
 
 class Unidad inherits Digito{
@@ -90,8 +88,6 @@ class ContadorDeVidas {
     }
 
     method imagenDelCorazon(indice) = corazones.get(indice).image()
-
-    method esBlancoDe(bando) = false
 }
 
 class Vida {
@@ -100,41 +96,21 @@ class Vida {
 
     method image() = estado.image()
 
-    method esBlancoDe(bando) = false
-
+    method esBlancoDe(_bando) = false
 }
 
 // ESTADOS DEL CORAZON
 object corazonCompleto {
     method image() = "coraCompleto.png"
-
-    method esBlancoDe(bando) = false
 }
 
 object medioCorazon {
     method image() = "medioCora.png"
-
-    method esBlancoDe(bando) = false
 }
 
 object corazonVacio {
     method image() = "sinCora.png"
-
-    method esBlancoDe(bando) = false
 }
-//
-
-//object contadorVida {
-//    var property nivelEnElQueEsta = Nivel1
-
-
-
-    //method position() = game.at(1, 9)
-
-    //method text() = "x" + jugador.vidas().max(0)  // Ex.: x3 +o x0 (el jugador murió)
-
-    //method textColor() = "FFDE21"
-//}
 
 object score {
     const contador = new ContadorDePuntaje(position = game.at(6, 9))
@@ -152,8 +128,6 @@ object score {
     method reiniciar() {
         contador.reiniciar()
     }
-
-    method esBlancoDe(bando) = false
 }
 
 object contadorDeVidas {
@@ -168,6 +142,4 @@ object contadorDeVidas {
     }
 
     method imagenDelCorazon(indice) = contador.imagenDelCorazon(indice)
-
-    method esBlancoDe(bando) = false
 }

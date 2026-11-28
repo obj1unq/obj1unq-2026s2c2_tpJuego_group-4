@@ -1,5 +1,4 @@
 import wollok.game.*
-import contador.*
 import mecanicas.*
 import navesEnemigas.*
 import naveJugador.*
@@ -7,14 +6,14 @@ import pantallas.*
 
 
 
-
-
 class Nivel {
-    method puntosParaGanar() = 0
+    method puntosParaGanar() 
 
-    method danioDeNave() = self.enemigosPorNivel().get(0).danioEnMedios() / 2
+    method siguienteNivel()
 
-    method siguienteNivel() = null
+    method danioDeNave() = self.enemigosPorNivel().get(0).danioEnMedios() / 2 
+
+    method llegar(){mecanicas.cambiarNivel(self)}
 
     method cargar() {
         pantallaCarga.aparecer(self)
@@ -22,8 +21,7 @@ class Nivel {
 
     method configurarNivel() {
         jugador.iniciarNivel(self)
-        const enemigosIniciales = self.enemigosPorNivel()
-        mecanicas.iniciarPartida(enemigosIniciales)
+        mecanicas.iniciarPartida(self.enemigosPorNivel())
     }
 
     method enemigosPorNivel()
@@ -32,30 +30,28 @@ class Nivel {
 
 
 object nivel1 inherits Nivel {
-    override method puntosParaGanar() = 1
+    override method puntosParaGanar() = 125
 
     override method siguienteNivel() = nivel2
 
     override method enemigosPorNivel() {
-        return [new Ligero(position = game.at(1, 6), posicionInicial = game.at(1, 6))]
-                //new Ligero(position = game.at(3, 6), posicionInicial = game.at(3, 6)),
-                //new Ligero(position = game.at(5, 6), posicionInicial = game.at(5, 6)),
-                //new Ligero(position = game.at(7, 6), posicionInicial = game.at(7, 6)),
-                //new Ligero(position = game.at(9, 6), posicionInicial = game.at(9, 6))]
+        return [new Ligero(position = game.at(1, 4.randomUpTo(8).truncate(0))),
+                new Ligero(position = game.at(7, 4.randomUpTo(8).truncate(0))),
+                new Ligero(position = game.at(5, 4.randomUpTo(8).truncate(0))),
+                new Ligero(position = game.at(0, 4.randomUpTo(8).truncate(0))),
+                new Ligero(position = game.at(3, 4.randomUpTo(8).truncate(0)))]
     }
 }
 
 object nivel2 inherits Nivel {
-    override method puntosParaGanar() = 2
+    override method puntosParaGanar() = 300
 
     override method siguienteNivel() = nivel3
 
     override method enemigosPorNivel() {
-        return [new Kamikaze(position = game.at(1, 6), posicionInicial = game.at(1, 6))]
-               // new Kamikaze(position = game.at(3, 6), posicionInicial = game.at(3, 6)),
-               // new Kamikaze(position = game.at(5, 6), posicionInicial = game.at(5, 6)),
-               // new Kamikaze(position = game.at(7, 6), posicionInicial = game.at(7, 6)),
-               // new Kamikaze(position = game.at(9, 6), posicionInicial = game.at(9, 6))]
+        return [new Kamikaze(position = game.at(1, 4.randomUpTo(8).truncate(0))),
+                new Kamikaze(position = game.at(5, 4.randomUpTo(8).truncate(0))),
+                new Kamikaze(position = game.at(3, 4.randomUpTo(8).truncate(0)))]
     }
 }
 
@@ -63,6 +59,13 @@ object nivel3 inherits Nivel {
     override method puntosParaGanar() = 999
 
     override method enemigosPorNivel() {
-        return [new Jefe(position = game.at(5, 7), posicionInicial = game.at(5, 6))]
+        return [new Jefe(position = game.at(5, 6))]
     }
+    
+    override method siguienteNivel() = finDelJuego
+
+}
+
+object finDelJuego {
+    method llegar(){mecanicas.ganar()}
 }

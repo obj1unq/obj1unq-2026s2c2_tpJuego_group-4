@@ -2,20 +2,15 @@
 import wollok.game.*
 import pantallas.*
 import naveJugador.*
-import navesEnemigas.*
 import direcciones.*
 import contador.*
 import niveles.*
 
 
 object mecanicas {
-    var estado = estadoEnJuego       // dejar este estado para que la mecanica trabaje según él??? 
+    var estado = estadoInicio       
     var enemigos = []
     var controlesConfigurados = false
-
-    method iniciarMenu() {
-        self.mostrarInicio()
-    }
 
     method limpiarPantalla() {
         game.clear()
@@ -44,7 +39,7 @@ object mecanicas {
     method iniciarPartida(enemigosIniciales) {
         enemigos = enemigosIniciales
         estado = estadoEnJuego
-        //game.boardGround("fondoCarga.png")
+
         if (not game.hasVisual(fondo)) {
             game.addVisual(fondo)
         }
@@ -53,7 +48,6 @@ object mecanicas {
         self.configurarContadores()     // de vida y del puntaje
         enemigos.forEach{enemigo => enemigo.aparecer()}
 
-        //generador.iniciar()
     }
 
     method configurarContadores() {
@@ -63,10 +57,10 @@ object mecanicas {
 
     method configurarControles() {
         if (not controlesConfigurados) {
-            keyboard.w().onPressDo({estado.mover(new Arriba())})
-            keyboard.s().onPressDo({estado.mover(new Abajo())})
-            keyboard.a().onPressDo({estado.mover(new Izquierda())})
-            keyboard.d().onPressDo({estado.mover(new Derecha())})
+            keyboard.w().onPressDo({estado.mover(arriba)})
+            keyboard.s().onPressDo({estado.mover(abajo)})
+            keyboard.a().onPressDo({estado.mover(izquierda)})
+            keyboard.d().onPressDo({estado.mover(derecha)})
             keyboard.c().onPressDo({estado.avanzar()})
             keyboard.space().onPressDo({estado.disparar()})
             self.configurarReinicio()
@@ -87,12 +81,7 @@ object mecanicas {
     }
 
     method completarNivel() {
-        const siguienteNivel = jugador.nivelEnElQueEsta().siguienteNivel()
-        if (siguienteNivel == null) {
-            self.ganar()
-        } else {
-            self.cambiarNivel(siguienteNivel)
-        }
+        jugador.nivelEnElQueEsta().siguienteNivel().llegar()
     }
 
     method cambiarNivel(nivel) {
@@ -105,7 +94,6 @@ object mecanicas {
     method finalizarEn(pantalla, nuevoEstado) {
         estado = nuevoEstado
         self.limpiarPantalla()
-        //game.boardGround(pantalla)
         game.addVisual(pantalla)
     }
 
@@ -176,12 +164,7 @@ object estadoPerdido inherits EstadoFinal {
     }
 }
 
-object estadoGanado inherits EstadoFinal {
-    override method ganar(){
-        mecanicas.ganar()
-    }
-
-}
+object estadoGanado inherits EstadoFinal {}
 
 
 

@@ -1,4 +1,4 @@
-import game.*
+import wollok.game.*
 
 
 object tablero {
@@ -9,7 +9,7 @@ object tablero {
     }
 
     method dentro(position) {
-        return position.x().between(0, game.width() -1) and position.y().between(0, game.height() -1 )
+        return position.x().between(0, game.width() -1) and position.y().between(0, game.height() -2)
     }
 }
 
@@ -23,11 +23,11 @@ class Direccion {
         return nueva
     }
 
-    method nuevaPos(position) = 0
+    method nuevaPos(position) 
 
 }
 
-class Arriba inherits Direccion {
+object arriba inherits Direccion {
     
     override method nuevaPos(position) = position.up(1) 
 
@@ -36,7 +36,7 @@ class Arriba inherits Direccion {
 }
 
 
-class Abajo inherits Direccion {
+object abajo inherits Direccion {
     
     override method puedeMoverDesde(position, _limiteY, _limiteX) = position.y() > 0
 
@@ -44,7 +44,7 @@ class Abajo inherits Direccion {
 
 }
 
-class Derecha inherits Direccion{
+object derecha inherits Direccion{
  
     override method puedeMoverDesde(position, _limiteY, limiteX) = position.x() < limiteX
 
@@ -52,7 +52,7 @@ class Derecha inherits Direccion{
     
 }
 
-class Izquierda inherits Direccion{
+object izquierda inherits Direccion{
 
     override method puedeMoverDesde(position, _limiteY, _limiteX) = position.x() > 0
   

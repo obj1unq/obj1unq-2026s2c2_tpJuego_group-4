@@ -1,6 +1,5 @@
 import wollok.game.*
 import naveJugador.*
-import generador.*
 import proyectil.*
 import direcciones.*
 
@@ -9,9 +8,6 @@ class Enemigo {
     var property position
     var property vida = self.vidaInicial()
     var property direccion = 1
-    const property posicionInicial = game.at(5, 5)
-
-
 
     method image()
 
@@ -25,13 +21,11 @@ class Enemigo {
 
     method intervaloMovimiento() = 300
 
-    method trayectoriaDeDisparo() = new Abajo()
+    method trayectoriaDeDisparo() = abajo
 
     method posicionDeDisparo() = position.down(1)
 
     method bando() = bandoEnemigo
-
-    method vida() = vida
 
     method esBlancoDe(bando) = bando.puedeHerirAEnemigos()
     
@@ -49,20 +43,9 @@ class Enemigo {
         self.iniciarDisparos()
     }
 
-    method reiniciar() {
-        position = posicionInicial
-        vida = self.vidaInicial()
-        direccion = 1
-    }
-
     method morir() {
         jugador.sumarPuntos(self.puntosQueOtorga())
-        self.retirarse()
-    }
-
-    method retirarse() {
         self.desaparecer()
-        generador.liberar(self)
     }
 
     method desaparecer() {
@@ -107,8 +90,6 @@ class Enemigo {
         proyectil.lanzar()
     }
 
-    //method x(self) = 1
-
 }
 
 
@@ -121,9 +102,9 @@ class Ligero inherits Enemigo {
 
     override method puntosQueOtorga() = 25
 
-    override method danioEnMedios() = 20//1
+    override method danioEnMedios() = 1
 
-    override method intervaloDisparo() = 5000
+    override method intervaloDisparo() = 3000
 }
 
 
@@ -136,7 +117,7 @@ class Jefe inherits Enemigo {
 
     override method danioEnMedios() = jugador.vidaEnMedios()
 
-    override method intervaloDisparo() = 5000
+    override method intervaloDisparo() = 3000
 
     override method trayectoriaDeDisparo() =
         new Trayectoria(
@@ -146,8 +127,9 @@ class Jefe inherits Enemigo {
 
 
 class Kamikaze inherits Enemigo {
+
     var lanzado = false
-    var trayectoriaDePicada = null // mmm
+    var trayectoriaDePicada = null 
 
     override method image() = "enemigoKamikaze.png"
 
@@ -155,41 +137,34 @@ class Kamikaze inherits Enemigo {
 
     override method puntosQueOtorga() = 100
 
-    override method danioEnMedios() = 20//2 
+    override method danioEnMedios() = 2 
 
-    override method intervaloDisparo() = 7000 
+    override method intervaloDisparo() = 3000 
 
     override method intervaloMovimiento() = if (lanzado) 100 else 300
 
-    method tiempoHastaLanzarse() = 60000.randomUpTo(100000).truncate(0)
-
-    override method reiniciar() {
-        super()
-        lanzado = false
-        trayectoriaDePicada = null
-    }
+    method tiempoHastaLanzarse() = 3000.randomUpTo(10000).truncate(0)
 
     override method aparecer() {
         super()
-        game.onCollideDo(self, { objeto => self.chocarCon(objeto) })
-        game.schedule(self.tiempoHastaLanzarse(), { self.lanzarse() })
+        self.lanzamiento()
     }
 
     method lanzarse() {
         if (game.hasVisual(self) and not lanzado) {
             lanzado = true
             trayectoriaDePicada = new Trayectoria(origen = position, destino = jugador.position())
-            game.removeTickEvent("moverEnemigo" + self.identity())
-            self.iniciarMovimiento()
+            self.reiniciarMovimiento()
         }
     }
 
     override method mover() {
-        if (lanzado) {
-            self.avanzarEnPicada()
-        } else {
-            super()
-        }
+        if (lanzado) self.avanzarEnPicada() else super()
+        self.chocarConLoQueHay()        
+    }
+
+    method chocarConLoQueHay() {
+        game.colliders(self).forEach({ objeto => self.chocarCon(objeto) })
     }
 
     method avanzarEnPicada() {
@@ -198,15 +173,31 @@ class Kamikaze inherits Enemigo {
         if (tablero.dentro(siguiente)) {
             position = siguiente
         } else {
-            self.retirarse()
+            self.volverAFormacion()
         }
     }
 
     method chocarCon(objeto) {
         if (game.hasVisual(self) and objeto.esBlancoDe(self.bando())) {
             objeto.recibirDaño(self.danioEnMedios())
-            self.retirarse()
+            self.volverAFormacion()
         }
+    }
+
+    method volverAFormacion() {
+        lanzado = false
+        position = game.at(5.randomUpTo(9).truncate(0),5)
+        self.reiniciarMovimiento()          
+        self.lanzamiento()   
+    }
+
+    method reiniciarMovimiento() {
+        game.removeTickEvent("moverEnemigo" + self.identity())
+        self.iniciarMovimiento()
+    }
+
+    method lanzamiento(){
+        game.schedule(self.tiempoHastaLanzarse(), {self.lanzarse()})
     }
 
 }
