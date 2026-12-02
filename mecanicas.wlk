@@ -40,9 +40,7 @@ object mecanicas {
         enemigos = enemigosIniciales
         estado = estadoEnJuego
 
-        if (not game.hasVisual(fondo)) {
-            game.addVisual(fondo)
-        }
+        fondo.aparecerSiHaceFalta()
         self.configurarControles()
         game.addVisual(jugador)
         self.configurarContadores()     // de vida y del puntaje
@@ -56,8 +54,17 @@ object mecanicas {
     }
 
     method configurarControles() {
+        self.configurarControlesSiHaceFalta()
+    }
+
+    method configurarControlesSiHaceFalta() {
         if (not controlesConfigurados) {
-            keyboard.w().onPressDo({estado.mover(arriba)})
+            self.configurarLosControles()
+        }
+    }
+
+    method configurarLosControles() {
+        keyboard.w().onPressDo({estado.mover(arriba)})
             keyboard.s().onPressDo({estado.mover(abajo)})
             keyboard.a().onPressDo({estado.mover(izquierda)})
             keyboard.d().onPressDo({estado.mover(derecha)})
@@ -65,7 +72,6 @@ object mecanicas {
             keyboard.space().onPressDo({estado.disparar()})
             self.configurarReinicio()
             controlesConfigurados = true
-        }
     }
 
     method configurarReinicio() {
@@ -131,7 +137,9 @@ object estadoEnJuego {
 }
 
 class EstadoFinal {
-    method avanzar() {}
+    method avanzar() {
+        mecanicas.mostrarInformacion()
+    }
 
     method mover(_direccion) {}
 
@@ -144,11 +152,7 @@ class EstadoFinal {
     method reiniciar() {}
 }
 
-object estadoInicio inherits EstadoFinal {
-    override method avanzar() {
-        mecanicas.mostrarInformacion()
-    }
-}
+object estadoInicio inherits EstadoFinal {}
 
 object estadoInformacion inherits EstadoFinal {
     override method avanzar() {

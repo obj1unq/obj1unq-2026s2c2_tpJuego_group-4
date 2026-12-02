@@ -31,12 +31,11 @@ class Digito {
 
     method valor(valorDelCont)
 
-    method position() = contador.position().right(self.offset())
+    method position() = contador.position().right(self.offset()+1)
 
     method offset() 
 
     method esBlancoDe(_bando) = false
-
 }
 
 class Unidad inherits Digito{
@@ -49,7 +48,6 @@ class Decena inherits Digito {
     override method offset() = 1
     
     override method valor(valorQueRecibePorDecena) = (valorQueRecibePorDecena.div(10)) % 10
-
 }
 
 class Centena inherits Digito {
@@ -60,11 +58,11 @@ class Centena inherits Digito {
 
 class ContadorDeVidas {
     const corazones = [
-        new Vida(position = game.at(0, 9)),
         new Vida(position = game.at(1, 9)),
         new Vida(position = game.at(2, 9)),
         new Vida(position = game.at(3, 9)),
-        new Vida(position = game.at(4, 9))
+        new Vida(position = game.at(4, 9)),
+        new Vida(position = game.at(5, 9))
     ]
 
     method agregarAJuego() {
@@ -76,13 +74,7 @@ class ContadorDeVidas {
         var indice = 0
         corazones.forEach{ corazon =>
             const vidaDelCorazon = vidaEnMedios - (indice * 2)
-            if (vidaDelCorazon >= 2) {
-                corazon.estado(corazonCompleto)
-            } else if (vidaDelCorazon == 1) {
-                corazon.estado(medioCorazon)
-            } else {
-                corazon.estado(corazonVacio)
-            }
+            corazon.actualizarEstadoSegunVida(vidaDelCorazon)
             indice += 1
         }
     }
@@ -97,6 +89,16 @@ class Vida {
     method image() = estado.image()
 
     method esBlancoDe(_bando) = false
+
+    method actualizarEstadoSegunVida(vidaEnMedios) {
+        if (vidaEnMedios >= 2) {
+            self.estado(corazonCompleto)
+        } else if (vidaEnMedios == 1) {
+            self.estado(medioCorazon)
+        } else {
+            self.estado(corazonVacio)
+        }
+    }
 }
 
 // ESTADOS DEL CORAZON

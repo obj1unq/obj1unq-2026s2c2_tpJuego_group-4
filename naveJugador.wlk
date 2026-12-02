@@ -57,9 +57,18 @@ object jugador {
     method recibirDaño(danioEnMedios) {
         vidasEnMedios = (vidasEnMedios - danioEnMedios).max(0)
         contadorDeVidas.actualizar(vidasEnMedios)
-        if (vidasEnMedios == 0) {
-            self.morir()
+        self.hacerMorirSiCorresponde()
+    }
+
+    method validarMuerte(){
+        if (vidasEnMedios != 0) {
+            self.error("Todavía no se puede morir...")
         }
+    }
+
+    method hacerMorirSiCorresponde() {
+        self.validarMuerte()
+        self.morir()
     }
 
     method lanzarProyectil() {

@@ -14,6 +14,17 @@ object fondo {
     method image() = "fondo.png"
     method position() = game.at(0,0)
     method esBlancoDe(_bando) = false
+
+    method aparecerSiHaceFalta() {
+        self.validarAparcicion()
+        game.addVisual(self)
+    }
+
+    method validarAparcicion(){
+        if (not game.hasVisual(self)) {
+            self.error("No es posible agregar la pantalla "+self.image())
+        }
+    } 
 }
 
 object informacion {
@@ -34,9 +45,7 @@ object pantallaCarga {
 
     method aparecer(unNivel){
         nivel = unNivel
-        if (not game.hasVisual(fondo)) {
-            game.addVisual(fondo)
-        }
+        fondo.aparecerSiHaceFalta()
         game.addVisual(ready)
         game.addVisual(puntosNivel)
         game.addVisual(danioNivel)
