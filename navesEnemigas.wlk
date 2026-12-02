@@ -186,7 +186,7 @@ class Kamikaze inherits Enemigo {
 
     method volverAFormacion() {
         lanzado = false
-        position = game.at(5.randomUpTo(9).truncate(0),5)
+        position = game.at(5.randomUpTo(9).truncate(0), 5)
         self.reiniciarMovimiento()          
         self.lanzamiento()   
     }

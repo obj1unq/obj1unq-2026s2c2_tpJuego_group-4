@@ -7,5 +7,187 @@ import pantallas.*
 import niveles.*
 import proyectil.*
 
+describe "movimiento del jugador" {
+
+    method initialize() {
+        game.width(10)
+        game.height(10)
+    }
+
+    test "el jugador se mueve una celda hacia la derecha" {
+        jugador.position(game.at(4, 1))
+        jugador.moverseA(derecha)
+
+        assert.equals(game.at(5, 1), jugador.position())
+    }
+
+    test "el jugador no puede subir más de la fila 3" {
+        jugador.position(game.at(4, 3))
+        jugador.moverseA(arriba)
+
+        assert.equals(game.at(4, 3), jugador.position())
+    }
+
+    test "el jugador no puede salir del tablero por la izquierda" {
+        jugador.position(game.at(0, 1))
+        jugador.moverseA(izquierda)
+
+        assert.equals(game.at(0, 1), jugador.position())
+    }
+
+    test "el jugador no puede salir del tablero por abajo" {
+        jugador.position(game.at(4, 0))
+        jugador.moverseA(abajo)
+
+        assert.equals(game.at(4, 0), jugador.position())
+    }
+
+}
 
 
+describe "vida y puntaje" {
+
+    method initialize() {
+        game.width(10)
+        game.height(10)
+    }
+
+    test "recibir daño resta medios corazones" {
+        jugador.recibirDaño(3)
+
+        assert.equals(7, jugador.vidaEnMedios())
+    }
+
+    test "la vida del jugador no baja de cero" {
+        mecanicas.iniciarPartida([])
+        jugador.recibirDaño(50)
+
+        assert.equals(0, jugador.vidaEnMedios())
+    }
+
+    test "el daño del jefe es igual a la vida del jugador" {
+        const jefe = new Jefe(position = game.at(5, 7))
+        jugador.recibirDaño(3)
+
+        assert.equals(jugador.vidaEnMedios(), jefe.danioEnMedios())
+    }
+
+}
+
+
+describe "naves enemigas" {
+
+    method initialize() {
+        game.width(10)
+        game.height(10)
+    }
+
+    test "una nave ligera muere de un disparo, desaparece y otorga 25 puntos" {
+        const ligera = new Ligero(position = game.at(3, 6))
+        ligera.aparecer()
+        ligera.recibirDaño()
+
+        assert.notThat(game.hasVisual(ligera))
+        assert.equals(25, score.valorActual())
+    }
+
+    test "una nave kamikaze muere de dos disparos, desaparece y otorga 50 puntos" {
+        const kamikaze = new Kamikaze(position = game.at(3, 6))
+        kamikaze.aparecer()
+        kamikaze.recibirDaño()
+        kamikaze.recibirDaño()
+
+        assert.notThat(game.hasVisual(kamikaze))
+        assert.equals(100, score.valorActual())
+    }
+
+    test "una nave jefe muere de tres disparos, desaparece y otorga 999 puntos" {
+        const jefe = new Jefe(position = game.at(3, 6))
+        jefe.aparecer()
+        jefe.recibirDaño()
+        jefe.recibirDaño()
+        jefe.recibirDaño()
+
+        assert.notThat(game.hasVisual(jefe))
+        assert.equals(999, score.valorActual())
+    }
+
+}
+
+
+describe "disparos" {
+
+    method initialize() {
+        game.width(10)
+        game.height(10)
+    }
+
+    test "el jugador puede disparar un proyectil" {
+        const cantVisuales = game.allVisuals().size()
+        jugador.disparar()
+
+        assert.equals(cantVisuales + 1, game.allVisuals().size())
+    }
+
+    test "un proyectil sale del tablero y se destruye" {
+        const proyectil = new ProyectilJugador(position = game.at(3, 9), trayectoria = arriba)
+
+        proyectil.lanzar()
+        proyectil.mover()
+
+        assert.notThat(game.hasVisual(proyectil))
+    }
+
+}
+
+
+describe "niveles y estados del juego" {
+
+    method initialize() {
+        game.width(10)
+        game.height(10)
+    }
+
+    test "al ganar el nivel 1 se carga el nivel 2" {
+        jugador.nivelEnElQueEsta(nivel1)
+        mecanicas.iniciarPartida([])
+
+        mecanicas.completarNivel()
+
+        assert.equals(nivel2, pantallaCarga.nivel())
+        assert.equals(estadoReadyInicial, mecanicas.estadoActual())
+    }
+
+    test "al ganar el nivel 3 se gana el juego" {
+        jugador.nivelEnElQueEsta(nivel3)
+        mecanicas.iniciarPartida([])
+
+        mecanicas.completarNivel()
+
+        assert.equals(estadoGanado, mecanicas.estadoActual())
+        assert.that(game.hasVisual(winWindow))
+    }
+
+    test "perder todas las vidas muestra la pantalla de game over" {
+        mecanicas.iniciarPartida([])
+        jugador.recibirDaño(10)
+
+        assert.equals(estadoPerdido, mecanicas.estadoActual())
+        assert.that(game.hasVisual(gameOverWindow))
+    }
+
+    test "reiniciar después de perder vuelve al nivel 1 con la vida y el puntaje iniciales" {
+        mecanicas.iniciarPartida([])
+        score.agregarPuntos(25)
+        jugador.recibirDaño(10)
+
+        mecanicas.estadoActual().reiniciar()  
+
+        assert.equals(estadoReadyInicial, mecanicas.estadoActual())
+        assert.equals(10, jugador.vidaEnMedios())
+        assert.equals(0, score.valorActual())
+        assert.equals(nivel1, jugador.nivelEnElQueEsta())
+        assert.equals(game.at(7, 2), jugador.position())
+    }
+
+}
