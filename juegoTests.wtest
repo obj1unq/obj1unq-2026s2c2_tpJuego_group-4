@@ -7,8 +7,11 @@ import pantallas.*
 import niveles.*
 import proyectil.*
 
-describe "movimiento del jugador" {
 
+
+
+
+describe "Todos los tests juntos, para probarlos a la vez en vez de describe x describe .-." {
     method initialize() {
         game.width(10)
         game.height(10)
@@ -17,69 +20,58 @@ describe "movimiento del jugador" {
     test "el jugador se mueve una celda hacia la derecha" {
         jugador.position(game.at(4, 1))
         jugador.moverseA(derecha)
-
         assert.equals(game.at(5, 1), jugador.position())
     }
 
     test "el jugador no puede subir más de la fila 3" {
         jugador.position(game.at(4, 3))
         jugador.moverseA(arriba)
-
         assert.equals(game.at(4, 3), jugador.position())
     }
 
     test "el jugador no puede salir del tablero por la izquierda" {
         jugador.position(game.at(0, 1))
         jugador.moverseA(izquierda)
-
         assert.equals(game.at(0, 1), jugador.position())
     }
 
     test "el jugador no puede salir del tablero por abajo" {
         jugador.position(game.at(4, 0))
         jugador.moverseA(abajo)
-
         assert.equals(game.at(4, 0), jugador.position())
-    }
-
-}
-
-
-describe "vida y puntaje" {
-
-    method initialize() {
-        game.width(10)
-        game.height(10)
     }
 
     test "recibir daño resta medios corazones" {
         jugador.recibirDaño(3)
-
         assert.equals(7, jugador.vidaEnMedios())
     }
 
     test "la vida del jugador no baja de cero" {
         mecanicas.iniciarPartida([])
         jugador.recibirDaño(50)
-
         assert.equals(0, jugador.vidaEnMedios())
     }
 
     test "el daño del jefe es igual a la vida del jugador" {
         const jefe = new Jefe(position = game.at(5, 7))
         jugador.recibirDaño(3)
-
         assert.equals(jugador.vidaEnMedios(), jefe.danioEnMedios())
     }
 
-}
+    test "el daño actualiza corazones de derecha a izquierda según la vida del jugador" {
+        jugador.reiniciar()
+        contadorDeVidas.actualizar()
+        assert.equals("coraCompleto.png", contadorDeVidas.imagenDelCorazon(4))
 
+        jugador.recibirDaño(1)
+        assert.equals(9, jugador.vidaEnMedios())
+        assert.equals("medioCora.png", contadorDeVidas.imagenDelCorazon(4))
 
-describe "naves enemigas" {
+        jugador.recibirDaño(1)
+        assert.equals("sinCora.png", contadorDeVidas.imagenDelCorazon(4))
 
-    method initialize() {
-        game.width(10)
-        game.height(10)
+        jugador.recibirDaño(1)
+        assert.equals("medioCora.png", contadorDeVidas.imagenDelCorazon(3))
     }
 
     test "una nave ligera muere de un disparo, desaparece y otorga 25 puntos" {
@@ -112,16 +104,6 @@ describe "naves enemigas" {
         assert.equals(999, score.valorActual())
     }
 
-}
-
-
-describe "disparos" {
-
-    method initialize() {
-        game.width(10)
-        game.height(10)
-    }
-
     test "el jugador puede disparar un proyectil" {
         const cantVisuales = game.allVisuals().size()
         jugador.disparar()
@@ -136,16 +118,6 @@ describe "disparos" {
         proyectil.mover()
 
         assert.notThat(game.hasVisual(proyectil))
-    }
-
-}
-
-
-describe "niveles y estados del juego" {
-
-    method initialize() {
-        game.width(10)
-        game.height(10)
     }
 
     test "al ganar el nivel 1 se carga el nivel 2" {
@@ -190,4 +162,13 @@ describe "niveles y estados del juego" {
         assert.equals(game.at(7, 2), jugador.position())
     }
 
+    test "nivel 1 conserva las columnas de aparición de los ligeros" {
+        const columnas = nivel1.enemigosPorNivel().map({ enemigo => enemigo.position().x() })
+        assert.equals([1, 7, 5, 0, 3], columnas)
+    }
+
+    test "nivel 2 conserva las columnas de aparición de los kamikazes" {
+        const columnas = nivel2.enemigosPorNivel().map({ enemigo => enemigo.position().x() })
+        assert.equals([1, 5, 3], columnas)
+    }
 }

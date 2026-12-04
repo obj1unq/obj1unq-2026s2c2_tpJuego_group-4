@@ -56,19 +56,14 @@ object jugador {
 
     method recibirDaño(danioEnMedios) {
         vidasEnMedios = (vidasEnMedios - danioEnMedios).max(0)
-        contadorDeVidas.actualizar(vidasEnMedios)
+        contadorDeVidas.actualizar()
         self.hacerMorirSiCorresponde()
     }
 
-    method validarMuerte(){
-        if (vidasEnMedios != 0) {
-            self.error("Todavía no se puede morir...")
-        }
-    }
-
     method hacerMorirSiCorresponde() {
-        self.validarMuerte()
-        self.morir()
+        if (vidasEnMedios == 0) {
+            self.morir()
+        }
     }
 
     method lanzarProyectil() {
@@ -84,6 +79,7 @@ object jugador {
         nivelEnElQueEsta = nivel1
         score.reiniciar()
         estadoDeDisparo = disparoListo
+        contadorDeVidas.actualizar()
     }
 
     method iniciarNivel(nivel) {
@@ -110,7 +106,6 @@ object disparoListo {
 object disparoRecargando {
     method disparar(nave) {}
 }
-
 
 
 

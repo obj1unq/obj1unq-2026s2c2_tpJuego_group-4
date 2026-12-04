@@ -25,6 +25,15 @@ class Nivel {
     }
 
     method enemigosPorNivel()
+
+    method enemigosEn(columnas) =
+        columnas.map({columna => self.crearEnemigo(columna)})
+
+    method crearEnemigo(columna)
+
+    method posicionInicial(columna) =
+        game.at(columna, 4.randomUpTo(8).truncate(0))
+
 }
 
 
@@ -34,13 +43,10 @@ object nivel1 inherits Nivel {
 
     override method siguienteNivel() = nivel2
 
-    override method enemigosPorNivel() {
-        return [new Ligero(position = game.at(1, 4.randomUpTo(8).truncate(0))),
-                new Ligero(position = game.at(7, 4.randomUpTo(8).truncate(0))),
-                new Ligero(position = game.at(5, 4.randomUpTo(8).truncate(0))),
-                new Ligero(position = game.at(0, 4.randomUpTo(8).truncate(0))),
-                new Ligero(position = game.at(3, 4.randomUpTo(8).truncate(0)))]
-    }
+    override method enemigosPorNivel() = self.enemigosEn([1, 7, 5, 0, 3])
+
+    override method crearEnemigo(columna) =
+        new Ligero(position = self.posicionInicial(columna))
 }
 
 object nivel2 inherits Nivel {
@@ -48,11 +54,10 @@ object nivel2 inherits Nivel {
 
     override method siguienteNivel() = nivel3
 
-    override method enemigosPorNivel() {
-        return [new Kamikaze(position = game.at(1, 4.randomUpTo(8).truncate(0))),
-                new Kamikaze(position = game.at(5, 4.randomUpTo(8).truncate(0))),
-                new Kamikaze(position = game.at(3, 4.randomUpTo(8).truncate(0)))]
-    }
+    override method enemigosPorNivel() = self.enemigosEn([1, 5, 3])
+
+    override method crearEnemigo(columna) =
+        new Kamikaze(position = self.posicionInicial(columna))
 }
 
 object nivel3 inherits Nivel {
@@ -61,6 +66,9 @@ object nivel3 inherits Nivel {
     override method enemigosPorNivel() {
         return [new Jefe(position = game.at(5, 6))]
     }
+
+    override method crearEnemigo(columna) =
+        new Jefe(position = self.posicionInicial(columna))
     
     override method siguienteNivel() = finDelJuego
 

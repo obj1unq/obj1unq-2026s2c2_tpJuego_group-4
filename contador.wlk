@@ -57,26 +57,15 @@ class Centena inherits Digito {
 }
 
 class ContadorDeVidas {
-    const corazones = [
-        new Vida(position = game.at(1, 9)),
-        new Vida(position = game.at(2, 9)),
-        new Vida(position = game.at(3, 9)),
-        new Vida(position = game.at(4, 9)),
-        new Vida(position = game.at(5, 9))
-    ]
+    const corazones = [1, 2, 3, 4, 5].map({x => new Vida(position = game.at(x, 9))})    // traté de eliminar lo que parece ser código duplicado con un map, al igual que en la instanciación de las naves enemigas .3.
 
     method agregarAJuego() {
-        corazones.forEach{ corazon => game.addVisual(corazon) }
-        self.actualizar(jugador.vidaEnMedios())
+        corazones.forEach{corazon => game.addVisual(corazon)}
+        self.actualizar()
     }
 
-    method actualizar(vidaEnMedios) {
-        var indice = 0
-        corazones.forEach{ corazon =>
-            const vidaDelCorazon = vidaEnMedios - (indice * 2)
-            corazon.actualizarEstadoSegunVida(vidaDelCorazon)
-            indice += 1
-        }
+    method actualizar() {
+        corazones.forEach{corazon => corazon.actualizarEstadoSegunVida(jugador.vidaEnMedios())}
     }
 
     method imagenDelCorazon(indice) = corazones.get(indice).image()
@@ -90,10 +79,13 @@ class Vida {
 
     method esBlancoDe(_bando) = false
 
+    method vidaEnEsteCorazon(vidaEnMedios) = vidaEnMedios - ((self.position().x() - 1) * 2)
+
     method actualizarEstadoSegunVida(vidaEnMedios) {
-        if (vidaEnMedios >= 2) {
+        const vidaDeEsteCorazon = self.vidaEnEsteCorazon(vidaEnMedios)
+        if (vidaDeEsteCorazon >= 2) {
             self.estado(corazonCompleto)
-        } else if (vidaEnMedios == 1) {
+        } else if (vidaDeEsteCorazon == 1) {
             self.estado(medioCorazon)
         } else {
             self.estado(corazonVacio)
@@ -139,8 +131,8 @@ object contadorDeVidas {
         contador.agregarAJuego()
     }
 
-    method actualizar(vidaEnMedios) {
-        contador.actualizar(vidaEnMedios)
+    method actualizar() {
+        contador.actualizar()
     }
 
     method imagenDelCorazon(indice) = contador.imagenDelCorazon(indice)

@@ -16,15 +16,10 @@ object fondo {
     method esBlancoDe(_bando) = false
 
     method aparecerSiHaceFalta() {
-        self.validarAparcicion()
-        game.addVisual(self)
-    }
-
-    method validarAparcicion(){
         if (not game.hasVisual(self)) {
-            self.error("No es posible agregar la pantalla "+self.image())
+            game.addVisual(self)
         }
-    } 
+    }
 }
 
 object informacion {

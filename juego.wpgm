@@ -1,6 +1,12 @@
 import wollok.game.*
 import mecanicas.*
 
+
+
+
+
+
+
 object config {
     method configureGame() {
         game.title("Wallaga") // Wollok + Galaga ;) 
