@@ -7,7 +7,7 @@ import direcciones.*
 class Enemigo {
     var property position
     var property vida = self.vidaInicial()
-    var property direccion = 1
+    var property direccion = derecha
 
     method image()
 
@@ -58,23 +58,22 @@ class Enemigo {
         
     }
 
-
     method iniciarMovimiento() {
         game.onTick( self.intervaloMovimiento(), "moverEnemigo" + self.identity(), { self.mover() })    
     }
 
     method mover() {
-        const siguienteX = position.x() + direccion
+        self.moverEnFormacion()
+    }
 
-        if (siguienteX < 0 || siguienteX >= game.width()) {
-            direccion = direccion * -1
+    method moverEnFormacion() {
+        if (not tablero.dentro(direccion.nuevaPos(position))) {
+            direccion = direccion.opuesta()   
         }
 
-        position = game.at(
-            position.x() + direccion,
-            position.y()
-        )
+        position = direccion.nuevaPos(position)
     }
+
 
     method iniciarDisparos(){
         game.onTick(self.intervaloDisparo(), "dispararEnemigo" + self.identity(), { self.disparar() }) 
@@ -128,8 +127,7 @@ class Jefe inherits Enemigo {
 
 class Kamikaze inherits Enemigo {
 
-    var lanzado = false
-    var trayectoriaDePicada = null 
+    var estadoLanzamiento = enFormacion
 
     override method image() = "enemigoKamikaze.png"
 
@@ -141,51 +139,28 @@ class Kamikaze inherits Enemigo {
 
     override method intervaloDisparo() = 3000 
 
-    override method intervaloMovimiento() = if (lanzado) 100 else 300
+    override method intervaloMovimiento() = estadoLanzamiento.intervaloMovimiento()
 
     method tiempoHastaLanzarse() = 3000.randomUpTo(10000).truncate(0)
+
 
     override method aparecer() {
         super()
         self.lanzamiento()
     }
 
+    method lanzamiento(){
+        game.schedule(self.tiempoHastaLanzarse(), {self.lanzarse()})
+    }
+
     method lanzarse() {
-        if (game.hasVisual(self) and not lanzado) {
-            lanzado = true
-            trayectoriaDePicada = new Trayectoria(origen = position, destino = jugador.position())
-            self.reiniciarMovimiento()
-        }
-    }
-
-    override method mover() {
-        if (lanzado) self.avanzarEnPicada() else super()
-        self.chocarConLoQueHay()        
-    }
-
-    method chocarConLoQueHay() {
-        game.colliders(self).forEach({ objeto => self.chocarCon(objeto) })
-    }
-
-    method avanzarEnPicada() {
-        const siguiente = trayectoriaDePicada.siguiente(position)
-
-        if (tablero.dentro(siguiente)) {
-            position = siguiente
-        } else {
-            self.volverAFormacion()
-        }
-    }
-
-    method chocarCon(objeto) {
-        if (game.hasVisual(self) and objeto.esBlancoDe(self.bando())) {
-            objeto.recibirDaño(self.danioEnMedios())
-            self.volverAFormacion()
+        if (game.hasVisual(self)) {
+            estadoLanzamiento.lanzar(self)
         }
     }
 
     method volverAFormacion() {
-        lanzado = false
+        self.cambiarEstado(enFormacion)
         position = game.at(5.randomUpTo(9).truncate(0), 5)
         self.reiniciarMovimiento()          
         self.lanzamiento()   
@@ -196,9 +171,73 @@ class Kamikaze inherits Enemigo {
         self.iniciarMovimiento()
     }
 
-    method lanzamiento(){
-        game.schedule(self.tiempoHastaLanzarse(), {self.lanzarse()})
+    method entrarEnPicada() {
+        self.cambiarEstado(
+            new Lanzado(trayectoria = new Trayectoria(origen = position, destino = jugador.position()))
+        )
+    }
+
+     method cambiarEstado(nuevoEstado) {
+        estadoLanzamiento = nuevoEstado
+        self.reiniciarMovimiento()   
+    }
+
+
+    override method mover() {
+        estadoLanzamiento.mover(self)
+        self.chocarConLoQueHay()        
+    }
+
+    method avanzarEnPicada(trayectoria) {
+        const siguiente = trayectoria.siguiente(position)
+
+        if (tablero.dentro(siguiente)) {
+            position = siguiente
+        } else {
+            self.volverAFormacion()
+        }
+    }
+
+    method chocarConLoQueHay() {
+        game.colliders(self).forEach({ objeto => self.chocarCon(objeto) })
+    }
+
+    method chocarCon(objeto) {
+        if (game.hasVisual(self) and objeto.esBlancoDe(self.bando())) {
+            objeto.recibirDaño(self.danioEnMedios())
+            self.volverAFormacion()
+        }
     }
 
 }
+
+
+class Lanzado {
+
+    const trayectoria 
+
+    method intervaloMovimiento() = 300
+
+    method lanzar(_kamikaze) {}
+
+    method mover(kamikaze) {
+        kamikaze.avanzarEnPicada(trayectoria)
+    }
+
+
+}
+
+object enFormacion {
+
+    method intervaloMovimiento() = 300
+
+    method mover(kamikaze) {
+        kamikaze.moverEnFormacion()
+    }
+
+    method lanzar(kamikaze) {
+        kamikaze.entrarEnPicada()
+    }
+}
+
 

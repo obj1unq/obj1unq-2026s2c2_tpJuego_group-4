@@ -11,7 +11,7 @@ import proyectil.*
 
 
 
-describe "Todos los tests juntos, para probarlos a la vez en vez de describe x describe .-." {
+describe "Test de Wallaga" {
     method initialize() {
         game.width(10)
         game.height(10)
@@ -83,7 +83,7 @@ describe "Todos los tests juntos, para probarlos a la vez en vez de describe x d
         assert.equals(25, score.valorActual())
     }
 
-    test "una nave kamikaze muere de dos disparos, desaparece y otorga 50 puntos" {
+    test "una nave kamikaze muere de dos disparos, desaparece y otorga 100 puntos" {
         const kamikaze = new Kamikaze(position = game.at(3, 6))
         kamikaze.aparecer()
         kamikaze.recibirDaño()

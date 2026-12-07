@@ -17,7 +17,7 @@
 
     Dichos puntos se obtienen al ir disparando y matando a todas las diferentes naves que tiene cada nivel, y para pasar de nivel se requieren los siguientes puntos:
         -Nivel 1:  125pts en donde cada nave ligera te otorga 25pts  ➤  naves por matar: 5
-        -Nivel 2:  500pts en donde cada nave kamikaze te otorga 100pts  ➤  naves por matar: 5
+        -Nivel 2:  300pts en donde cada nave kamikaze te otorga 100pts  ➤  naves por matar: 3
         -Nivel 3:  999pts en donde la nave jefe te otorga 999pts  ➤  naves por matar: 1
         
     Cada vez que recibe un impacto, dependiendo la nave es el total de corazones que pierde

@@ -25,6 +25,8 @@ class Direccion {
 
     method nuevaPos(position) 
 
+    method opuesta()
+
 }
 
 object arriba inherits Direccion {
@@ -32,6 +34,8 @@ object arriba inherits Direccion {
     override method nuevaPos(position) = position.up(1) 
 
     override method puedeMoverDesde(position, limiteY, _limiteX) = position.y() < limiteY
+
+    override method opuesta() = abajo
 
 }
 
@@ -42,6 +46,8 @@ object abajo inherits Direccion {
 
     override method nuevaPos(position) = position.down(1)
 
+    override method opuesta() = arriba
+
 }
 
 object derecha inherits Direccion{
@@ -49,6 +55,8 @@ object derecha inherits Direccion{
     override method puedeMoverDesde(position, _limiteY, limiteX) = position.x() < limiteX
 
     override method nuevaPos(position) = position.right(1)
+
+    override method opuesta() = izquierda
     
 }
 
@@ -57,6 +65,8 @@ object izquierda inherits Direccion{
     override method puedeMoverDesde(position, _limiteY, _limiteX) = position.x() > 0
   
     override method nuevaPos(position) = position.left(1)
+
+    override method opuesta() = derecha
 
 }
 
