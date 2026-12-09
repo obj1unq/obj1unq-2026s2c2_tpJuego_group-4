@@ -4,9 +4,10 @@ import naveJugador.*
 
 class ContadorDePuntaje {     // sirve para el score solamente, la vida se maneja mediante imágenes
     const property position 
-    var valor = 0
 
-    method valorDelContador() = valor
+    method valorDelContador() {
+        return jugador.puntosHastaAhora()
+    }
 
     method agregarAlJuego() {
         game.addVisual(new Unidad(contador = self))
@@ -14,13 +15,7 @@ class ContadorDePuntaje {     // sirve para el score solamente, la vida se manej
         game.addVisual(new Centena(contador = self))
     }
 
-    method agregarPuntos(cantidad) {
-        valor += cantidad
-    }
 
-    method reiniciar() {
-        valor = 0
-    }
 
 }
 
@@ -115,13 +110,6 @@ object score {
         contador.agregarAlJuego()
     }
 
-    method agregarPuntos(cantidad) {
-        contador.agregarPuntos(cantidad)
-    }
-
-    method reiniciar() {
-        contador.reiniciar()
-    }
 }
 
 object contadorDeVidas {

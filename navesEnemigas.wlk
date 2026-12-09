@@ -177,7 +177,7 @@ class Kamikaze inherits Enemigo {
         )
     }
 
-     method cambiarEstado(nuevoEstado) {
+    method cambiarEstado(nuevoEstado) {
         estadoLanzamiento = nuevoEstado
         self.reiniciarMovimiento()   
     }
@@ -223,8 +223,6 @@ class Lanzado {
     method mover(kamikaze) {
         kamikaze.avanzarEnPicada(trayectoria)
     }
-
-
 }
 
 object enFormacion {

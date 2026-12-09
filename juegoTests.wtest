@@ -150,7 +150,7 @@ describe "Test de Wallaga" {
 
     test "reiniciar después de perder vuelve al nivel 1 con la vida y el puntaje iniciales" {
         mecanicas.iniciarPartida([])
-        score.agregarPuntos(25)
+        jugador.puntosHastaAhora(25)
         jugador.recibirDaño(10)
 
         mecanicas.estadoActual().reiniciar()  

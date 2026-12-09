@@ -47,7 +47,6 @@ object jugador {
     }
 
     method sumarPuntos(cantidad) {
-        score.agregarPuntos(cantidad)
         puntosHastaAhora += cantidad
         if (puntosHastaAhora >= nivelEnElQueEsta.puntosParaGanar()) {
             mecanicas.completarNivel()
@@ -77,7 +76,6 @@ object jugador {
         vidasEnMedios = 10
         puntosHastaAhora = 0
         nivelEnElQueEsta = nivel1
-        score.reiniciar()
         estadoDeDisparo = disparoListo
         contadorDeVidas.actualizar()
     }
@@ -85,7 +83,6 @@ object jugador {
     method iniciarNivel(nivel) {
         nivelEnElQueEsta = nivel
         puntosHastaAhora = 0
-        score.reiniciar()
         estadoDeDisparo = disparoListo
     }
 

@@ -27,7 +27,7 @@ class Nivel {
     method enemigosPorNivel()
 
     method enemigosEn(columnas) =
-        columnas.map({columna => self.crearEnemigo(columna)})
+        columnas.map({columna => self.crearEnemigo(columna)}) //foreach
 
     method crearEnemigo(columna)
 
